@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Caramelos y Productos</title>
+    <style>
+        /* --- ESTILOS GENERALES (Aesthetic Oscuro y Dorado) --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            border: 1px solid #2a2a2a;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffd700; /* Dorado */
+            margin-bottom: 25px;
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- BARRA DE BÚSQUEDA --- */
+        .search-container {
+            position: relative;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            background-color: #2a2a2a;
+            border: 2px solid #3a3a3a;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: #888888;
+        }
+
+        /* --- CONTENEDOR DE TABLA RESPONSIVE --- */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        th {
+            background-color: #252525;
+            color: #ffd700;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:nth-child(even) {
+            background-color: #161616;
+        }
+
+        tr:hover {
+            background-color: #222222;
+            transition: background-color 0.2s ease;
+        }
+
+        /* Estilos específicos de columnas */
+        .col-cod { font-weight: bold; color: #a8a8a8; }
+        .col-desc { color: #ffffff; font-weight: 500; }
+        .col-cant { text-align: center; font-weight: bold; color: #00e676; }
+        .col-num { text-align: right; }
+        
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #ff6b6b;
+            font-size: 16px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Control de Stock y Costos</h1>
+    
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar por código o nombre de producto...">
+    </div>
+
+    <div class="table-responsive">
+        <table id="productsTable">
+            <thead>
+                <tr>
+                    <th>Cod</th>
+                    <th>Descripción</th>
+                    <th style="text-align: center;">Cant</th>
+                    <th>Gramaje</th>
+                    <th class="col-num">Almaro</th>
+                    <th class="col-num">Mil Dist</th>
+                    <th class="col-num">Rap</th>
+                    <th class="col-num">Dinpro</th>
+                    <th class="col-num">Promacom</th>
+                    <th class="col-num">Costo U.</th>
+                    <th class="col-num">Venta</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="col-cod">163</td>
+                    <td class="col-desc">MENTITAS BON BON MENTA AL CHOCO</td>
+                    <td class="col-cant">30</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">295</td>
+                    <td class="col-desc">BOMBON CLASSIC</td>
+                    <td class="col-cant">60</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">444</td>
+                    <td class="col-desc">SUGUS Y FLYNN PAFF</td>
+                    <td class="col-cant">70</td>
+                    <td>8GR</td>
+                    <td>-</td><td>-</td>
+                    <td class="col-num">4325.13</td><td>-</td>
+                    <td class="col-num">4800.55</td>
+                    <td class="col-num">68.57</td>
+                    <td class="col-num">150</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">500</td>
+                    <td class="col-desc">BUBBALOO</td>
+                    <td class="col-cant">60</td>
+                    <td>5GR</td>
+                    <td>-</td>
+                    <td class="col-num">4483.73</td>
+                    <td class="col-num">4736</td><td>-</td><td>-</td>
+                    <td class="col-num">78.93</td>
+                    <td class="col-num">150</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">BUTTER TOFFE CHOCOLATE</td>
+                    <td class="col-cant">137</td>
+                    <td>6GR</td>
+                    <td class="col-num">7832.24</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">57.16</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">BUTTER TOFFE LECHE 810 grs</td>
+                    <td class="col-cant">150</td>
+                    <td>5GR</td>
+                    <td class="col-num">7832</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">52.21</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">BUTTER TOFFE AVELLANA 648 grs</td>
+                    <td class="col-cant">110</td>
+                    <td>6GR</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">BUTTER TOFFE CAFE 822 grs</td>
+                    <td class="col-cant">137</td>
+                    <td>6gr</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">BUTTER TOFFE AGUILA 822 grs</td>
+                    <td class="col-cant">137</td>
+                    <td>6GR</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">GAJITOS 485GRS</td>
+                    <td class="col-cant">69</td>
+                    <td>7GR</td>
+                    <td class="col-num">3273.37</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">47.44</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">RELLENO MIEL</td>
+                    <td class="col-cant">135</td>
+                    <td>5GR</td>
+                    <td class="col-num">6529.02</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">48.36</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">RELLENO FRUTAL 810 GRS</td>
+                    <td class="col-cant">135</td>
+                    <td>6GR</td>
+                    <td class="col-num">6529.02</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">48.36</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">ARCOR MENTA CHOCO 715 GRS</td>
+                    <td class="col-cant">135</td>
+                    <td>6GR</td>
+                    <td class="col-num">6529.02</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">48.36</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">RELLENOS MIEL + MENTA 335GR</td>
+                    <td class="col-cant">67</td>
+                    <td>5</td>
+                    <td class="col-num">3249.12</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">MENTA CRISTAL 810GR</td>
+                    <td class="col-cant">180</td>
+                    <td>5GR</td>
+                    <td class="col-num">8681.6</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">48.23</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">FRESH CRISTAL x 405g</td>
+                    <td class="col-cant">90</td>
+                    <td>5GR</td>
+                    <td class="col-num">4339.92</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">48.22</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">146</td>
+                    <td class="col-desc">PALITO SELVA X 660gr.</td>
+                    <td class="col-cant">5</td>
+                    <td>GR</td>
+                    <td>-</td>
+                    <td class="col-num">6687.83</td>
+                    <td class="col-num">6147.27</td><td>-</td><td>-</td>
+                    <td class="col-num">45.8</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">504</td>
+                    <td class="col-desc">MASTICABLE SUGUS</td>
+                    <td class="col-cant">210</td>
+                    <td>3GR</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">504</td>
+                    <td class="col-desc">MASTICABLE ARCOR 800 GRS</td>
+                    <td class="col-cant">242</td>
+                    <td>3GR</td>
+                    <td class="col-num">6490.98</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">26.82</td>
+                    <td class="col-num">50</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">504</td>
+                    <td class="col-desc">BILLIKEN MASTICABLE YOGUR X 600 GRS</td>
+                    <td class="col-cant">200</td>
+                    <td>3GR</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">506</td>
+                    <td class="col-desc">CHUPETIN MR POP EVOLUTION</td>
+                    <td class="col-cant">24</td>
+                    <td>18GR</td>
+                    <td class="col-num">4059</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">169.13</td>
+                    <td class="col-num">300</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">507</td>
+                    <td class="col-desc">CHUPETIN MR POP FRUTAL</td>
+                    <td class="col-cant">50</td>
+                    <td>12.5GR</td>
+                    <td class="col-num">4817</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">96.34</td>
+                    <td class="col-num">200</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">504</td>
+                    <td class="col-desc">CARAMELOS ALKA</td>
+                    <td class="col-cant">400</td>
+                    <td>2GR</td>
+                    <td>-</td><td>-</td>
+                    <td class="col-num">6709</td><td>-</td><td>-</td>
+                    <td class="col-num">16.77</td>
+                    <td class="col-num">50</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">514</td>
+                    <td class="col-desc">BAZZOKA</td>
+                    <td class="col-cant">80</td>
+                    <td>5GR</td>
+                    <td>-</td>
+                    <td class="col-num">4833.63</td>
+                    <td class="col-num">4576</td><td>-</td><td>-</td>
+                    <td class="col-num">50.41</td>
+                    <td class="col-num">100</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">528</td>
+                    <td class="col-desc">PICO DULCE CHUPETIN</td>
+                    <td class="col-cant">48</td>
+                    <td>15GR</td>
+                    <td>-</td><td>-</td>
+                    <td class="col-num">7041</td><td>-</td><td>-</td>
+                    <td class="col-num">146.68</td>
+                    <td class="col-num">300</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">1354</td>
+                    <td class="col-desc">BOCADITO MARROC</td>
+                    <td class="col-cant">60</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">-</td>
+                    <td class="col-desc">DULCILAC</td>
+                    <td class="col-cant">80</td>
+                    <td>7GR</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">-</td>
+                    <td class="col-desc">CHOCOMANI</td>
+                    <td class="col-cant">80</td>
+                    <td>7GR</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">-</td>
+                    <td class="col-desc">VACA LECHERA</td>
+                    <td class="col-cant">80</td>
+                    <td>-</td>
+                    <td class="col-num">8162.41</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td class="col-num">102</td>
+                    <td class="col-num">200</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">CREMINO SURTIDO 940 GRS</td>
+                    <td class="col-cant">159</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">502</td>
+                    <td class="col-desc">RODAJAS 930 GRS</td>
+                    <td class="col-cant">196</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">C502</td>
+                    <td class="col-desc">BASTON VIENA X 470gr</td>
+                    <td class="col-cant">67</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">504</td>
+                    <td class="col-desc">FLYNNIES FRUTALES / YOGHURT</td>
+                    <td class="col-cant">200</td>
+                    <td>-</td>
+                    <td class="col-num">6526.39</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">504</td>
+                    <td class="col-desc">CARAMELOS PICO DULCE MASTICABLE</td>
+                    <td class="col-cant">165</td>
+                    <td>-</td><td>-</td>
+                    <td class="col-num">2884.9</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">C502</td>
+                    <td class="col-desc">CARAMELOS RODAJAS CRAZY 465 GR</td>
+                    <td class="col-cant">100</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+                <tr>
+                    <td class="col-cod">-</td>
+                    <td class="col-desc">RELLENO DE MIEL X 335</td>
+                    <td class="col-cant">67</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td class="col-num">-</td>
+                </tr>
+            </tbody>
+        </table>
+        <div id="noResults" class="no-results">No se encontraron productos que coincidan.</div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        const filter = this.value.toLowerCase().trim();
+        const rows = document.querySelectorAll('#productsTable tbody tr');
+        let hasResults = false;
+
+        rows.forEach(row => {
+            // Evaluamos la celda de Código (columna 0) y Descripción (columna 1)
+            const codeText = row.cells[0].textContent.toLowerCase();
+            const descText = row.cells[1].textContent.toLowerCase();
+
+            // Si coincide con alguna de las dos columnas, se muestra la fila
+            if (codeText.includes(filter) || descText.includes(filter)) {
+                row.style.display = '';
+                hasResults = true;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // Mostrar o esconder el cartel de "Sin resultados"
+        const noResultsDiv = document.getElementById('noResults');
+        if (hasResults) {
+            noResultsDiv.style.display = 'none';
+        } else {
+            noResultsDiv.style.display = 'block';
+        }
+    });
+</script>
+
+</body>
+</html>
